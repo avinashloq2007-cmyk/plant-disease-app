@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Uploads and User generated content
+static/uploads/*
+!static/uploads/.gitkeep
+static/charts/*
+!static/charts/.gitkeep
+
+# System Files
+.DS_Store
+Thumbs.db

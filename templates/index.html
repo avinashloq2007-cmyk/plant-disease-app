@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Disease Detector</title>
+  <meta name="description" content="Upload a leaf image to detect plant disease and get fertilizer recommendations using Machine Learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Animated background particles ── -->
+  <div class="bg-particles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <header class="site-header">
+    <div class="logo-wrap">
+      <span class="logo-icon">🌿</span>
+      <span class="logo-text">PlantGuard <span class="badge">AI</span></span>
+    </div>
+    <nav>
+      <a href="{{ url_for('index') }}" class="nav-link active">Detect</a>
+      <a href="{{ url_for('charts') }}" class="nav-link">Model Charts</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}" role="alert">
+            <span>{{ '⚠️' if category == 'error' else 'ℹ️' }}</span> {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Hero section -->
+    <section class="hero">
+      <h1 class="hero-title">Plant Disease Detection</h1>
+      <p class="hero-sub">
+        Upload a leaf photograph and our classical ML models will diagnose the disease
+        and recommend the right fertilizer — instantly.
+      </p>
+
+      {% if not model_ready %}
+        <div class="alert-box alert-box--warning">
+          <strong>⚠ Model not ready.</strong>
+          Run <code>python train_model.py</code> in your terminal first.
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Upload card -->
+    <section class="card upload-card">
+      <form id="upload-form" action="{{ url_for('predict') }}"
+            method="POST" enctype="multipart/form-data">
+
+        <div id="drop-zone" class="drop-zone" role="button"
+             tabindex="0" aria-label="Drag and drop or click to upload leaf image">
+          <div class="drop-zone__inner">
+            <div class="drop-icon">🍃</div>
+            <p class="drop-title">Drag &amp; drop your leaf image here</p>
+            <p class="drop-sub">or click to browse files</p>
+            <p class="drop-hint">Supported: JPG, PNG, BMP, WEBP · Max 5 MB</p>
+          </div>
+          <input type="file" id="file-input" name="file"
+                 accept=".jpg,.jpeg,.png,.bmp,.webp"
+                 class="file-input" aria-hidden="true" />
+        </div>
+
+        <!-- Image preview -->
+        <div id="preview-area" class="preview-area hidden">
+          <img id="preview-img" src="" alt="Selected leaf image preview" />
+          <div id="preview-info" class="preview-info">
+            <span id="file-name">—</span>
+            <button type="button" id="clear-btn" class="btn btn--ghost btn--sm">
+              ✕ Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar (shown on submit) -->
+        <div id="progress-wrap" class="progress-wrap hidden">
+          <div class="progress-bar" id="progress-bar"></div>
+          <p class="progress-label">Analysing leaf features …</p>
+        </div>
+
+        <button type="submit" id="submit-btn"
+                class="btn btn--primary btn--full"
+                {% if not model_ready %}disabled{% endif %}>
+          🔬 Analyse Leaf
+        </button>
+
+      </form>
+    </section>
+
+    <!-- How it works -->
+    <section class="how-it-works">
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon">📷</div>
+          <h3>Upload</h3>
+          <p>Select or drag a leaf photo from your device.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon">⚙️</div>
+          <h3>Extract</h3>
+          <p>Color, texture (GLCM), and shape features are computed via OpenCV.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon">🤖</div>
+          <h3>Classify</h3>
+          <p>Our best-performing ML model (RF / SVM / KNN) predicts the disease.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-icon">🌱</div>
+          <h3>Recommend</h3>
+          <p>Receive a tailored fertilizer suggestion based on the diagnosis.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>PlantGuard AI — Classical ML · OpenCV · Flask</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

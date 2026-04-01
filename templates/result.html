@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detection Result — PlantGuard AI</title>
+    <meta name="description" content="Plant disease detection result and fertilizer recommendation." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        .confidence-fill {
+            width: {{ confidence }}%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+    </div>
+
+    <header class="site-header">
+        <div class="logo-wrap">
+            <span class="logo-icon">🌿</span>
+            <span class="logo-text">PlantGuard <span class="badge">AI</span></span>
+        </div>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-link">Detect</a>
+            <a href="{{ url_for('charts') }}" class="nav-link">Model Charts</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <h1 class="hero-title" style="margin-bottom:2rem;">Detection Result</h1>
+
+        <div class="result-grid">
+
+            <!-- ── Left: uploaded image ── -->
+            <section class="card result-image-card">
+                <h2 class="card-title">Uploaded Image</h2>
+                <img src="{{ image_url }}" alt="Uploaded leaf: {{ original_name }}" class="result-img" />
+                <p class="file-meta">{{ original_name }}</p>
+            </section>
+
+            <!-- ── Right: prediction ── -->
+            <section class="card result-info-card">
+
+                <!-- Disease label -->
+                <div class="prediction-badge
+                    {% if prediction == 'Healthy' %}prediction-badge--healthy
+                    {% elif prediction == 'Early_Blight' %}prediction-badge--warning
+                    {% else %}prediction-badge--danger{% endif %}">
+                    {{ fertilizer.icon }} {{ prediction | replace('_', ' ') }}
+                </div>
+
+                <!-- Confidence bar -->
+                <div class="conf-block">
+                    <div class="conf-label-row">
+                        <span>Model Confidence</span>
+                        <span class="conf-pct">{{ confidence }}%</span>
+                    </div>
+                    <div class="conf-bar-track">
+                        <div class="conf-bar-fill confidence-fill
+                         {% if confidence >= 75 %}conf-high
+                         {% elif confidence >= 50 %}conf-mid
+                         {% else %}conf-low{% endif %}"></div>
+                    </div>
+                </div>
+
+                <!-- Fertilizer recommendation -->
+                <div class="fertilizer-card" style="border-color: {{ fertilizer.color }};">
+                    <div class="fertilizer-header">
+                        <span class="fertilizer-icon">{{ fertilizer.icon }}</span>
+                        <h3 class="fertilizer-name">{{ fertilizer.name }}</h3>
+                    </div>
+                    <p class="fertilizer-desc">{{ fertilizer.description }}</p>
+                </div>
+
+                <a href="{{ url_for('index') }}" class="btn btn--primary btn--full" style="margin-top:1.5rem;">
+                    ← Analyse Another
+                </a>
+
+            </section>
+        </div>
+
+        <!-- Feature legend -->
+        <section class="card info-section">
+            <h2 class="card-title">How features were extracted</h2>
+            <div class="feature-legend">
+                <div class="feat-item">
+                    <span class="feat-dot" style="background:#e94560;"></span>
+                    <div>
+                        <strong>Color (102 values)</strong>
+                        <p>RGB mean &amp; std dev per channel + 32-bin normalised histograms</p>
+                    </div>
+                </div>
+                <div class="feat-item">
+                    <span class="feat-dot" style="background:#0f3460;"></span>
+                    <div>
+                        <strong>Texture (6 values)</strong>
+                        <p>GLCM descriptors: contrast, dissimilarity, homogeneity, energy, correlation, ASM</p>
+                    </div>
+                </div>
+                <div class="feat-item">
+                    <span class="feat-dot" style="background:#533483;"></span>
+                    <div>
+                        <strong>Shape (6 values)</strong>
+                        <p>Contour area, perimeter, aspect ratio, extent, solidity, equivalent diameter</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>PlantGuard AI — Classical ML · OpenCV · Flask</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
